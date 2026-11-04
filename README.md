@@ -86,6 +86,7 @@ locks shows its value and no control.
 | Option | Default | What it does |
 |---|---|---|
 | Skin | night | night, amber, paper (light themes) or mono |
+| Layout | full | full, or compact: the four tiles alone, no meters or counters |
 | Amber threshold | 20 | Share left at which a bar turns amber |
 | Red threshold | 5 | The same for red |
 | Lamps | on | Show the lamp row |

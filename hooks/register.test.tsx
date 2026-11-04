@@ -11,7 +11,7 @@ const BELOW = settings.heavyStartAt - 6
 const PROPS = { hasSurvey: false, isWorking: false, maxRows: 20, bodyColumns: 120 } as never
 
 const world = (on: On, turns = 0) => {
-  mock.clock(on, { now: 1_000_000 })
+  const clock = mock.clock(on, { now: 1_000_000 })
   on('store.get', () => ({ value: undefined }))
   on('session.measure', (_$, e) => ({ changed: e.changed }))
   // Nothing below cruscotto draws: the engine's own empty band, as in a session with no other mod.
@@ -23,6 +23,7 @@ const world = (on: On, turns = 0) => {
   on('session.usage', () => ({
     value: { startedAt: 0, context: { window: 200000, tokens: 50000, percent: 25 }, rateLimits: [] },
   }))
+  return clock
 }
 
 test('misure e turno finiscono nel quadro', async ($, on) => {
@@ -59,6 +60,26 @@ test('misure e turno finiscono nel quadro', async ($, on) => {
   const svg = await ui.find({ type: 'Svg' })
   expect(svg).toBeDefined()
   expect(String((svg as unknown as { props: { source: string } }).props.source)).toContain('WEEKLY FABLE')
+})
+
+test('letture più vecchie della finestra del range non sopravvivono a un nuovo avvio', async ($, on) => {
+  const clock = world(on)
+  on('session.start', (_$, e) => ({ cwd: e.cwd }))
+  const limits = [{ kind: 'five_hour', percentUsed: 40, resetsAt: new Date(clock.now() + 3_600_000).toISOString() }]
+  await $.session.measure({ context: { window: 200000, tokens: 50000, percent: 25 }, rateLimits: limits, changed: ['context', 'rateLimits'] } as never)
+  let ui = await $.ui.mount({ plugin: 'cruscotto', surface: 'terminal', component: 'AbovePrompt', props: PROPS })
+  expect(await ui.find({ type: 'Text', text: /Session 5 h 60% left/ })).toBeDefined()
+  await ui.unmount()
+  // a reload minutes later keeps them; a start two hours later, as a new day's session, drops them
+  await clock.advance(5 * 60_000)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true } as never)
+  ui = await $.ui.mount({ plugin: 'cruscotto', surface: 'terminal', component: 'AbovePrompt', props: PROPS })
+  expect(await ui.find({ type: 'Text', text: /Session 5 h 60% left/ })).toBeDefined()
+  await ui.unmount()
+  await clock.advance(2 * 3_600_000)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true } as never)
+  ui = await $.ui.mount({ plugin: 'cruscotto', surface: 'terminal', component: 'AbovePrompt', props: PROPS })
+  expect(await ui.find({ type: 'Text', text: /Session 5 h/ })).toBeUndefined()
 })
 
 test('la prima lettura del context resta come partenza, /clear la azzera', async ($, on) => {

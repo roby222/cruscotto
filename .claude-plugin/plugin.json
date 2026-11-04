@@ -1,6 +1,6 @@
 {
   "name": "cruscotto",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "Instrument strip above the prompt: context, 5-hour and weekly limits, range to the reset, a tokens-per-minute meter, the last turns, the session's tokens and cost, four lamps and prompt buttons.",
   "author": {
     "name": "Roberto Pisu",
@@ -21,6 +21,16 @@
         "amber",
         "paper",
         "mono"
+      ]
+    },
+    "layout": {
+      "type": "string",
+      "title": "Layout",
+      "description": "full: the tiles, the meters and the counters; compact: the four tiles alone.",
+      "default": "full",
+      "options": [
+        "full",
+        "compact"
       ]
     },
     "warnAt": {

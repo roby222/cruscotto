@@ -3,6 +3,14 @@
 Each entry is a version users receive with `claude plugin update cruscotto`,
 newest first.
 
+## 0.1.15 (2026-11-04)
+
+- Layout setting: compact shows the four tiles alone, without meters and
+  counters.
+- A session that starts with readings older than the range window drops
+  them: the quota tiles no longer show last week's shares with "resets
+  now" until the first measure arrives.
+
 ## 0.1.14 (2026-10-26)
 
 - A prompt button pressed while a turn runs reaches Claude inside that

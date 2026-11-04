@@ -32,6 +32,7 @@ describe('dash helpers', () => {
     expect(untilReset(new Date(3 * 86_400_000).toISOString(), 0)).toBe('3 d')
     expect(untilReset(new Date(10_000).toISOString(), 0)).toBe('now') // under half a minute, and past
     expect(untilReset(new Date(0).toISOString(), 60_000)).toBe('now')
+    expect(untilReset('not a date', 0)).toBe('--')
   })
 
   test('buildSvg produce un svg con i valori', () => {
@@ -154,6 +155,20 @@ describe('dash helpers', () => {
     expect(buildSvg(hot, now, true).includes('class="spark"')).toBe(true)
     expect(buildSvg(hot, now, true).includes('<animate')).toBe(false)
     expect(buildSvg(hot, now + 500, true)).not.toBe(buildSvg(hot, now, true))
+  })
+
+  test('il layout compatto si ferma alle tile', () => {
+    const limits = [{ kind: 'five_hour', pct: 30 }]
+    settings.layout = 'compact'
+    const compact = buildSvg({ ...INITIAL, limits }, 0)
+    settings.layout = 'full'
+    const full = buildSvg({ ...INITIAL, limits }, 0)
+    expect(compact.includes('SESSION 5 H')).toBe(true)
+    expect(compact.includes('TOKENS / MIN')).toBe(false)
+    expect(compact.includes('COST')).toBe(false)
+    expect(full.includes('TOKENS / MIN')).toBe(true)
+    const height = (svg: string) => Number(/height="(\d+)"/.exec(svg)?.[1])
+    expect(height(compact)).toBeLessThan(height(full))
   })
 
   test('la skin cambia i colori del quadro', () => {

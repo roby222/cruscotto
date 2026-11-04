@@ -4,7 +4,7 @@ import type { ConfigRow, ConfigValue, EngineInterface, Register } from 'claude-c
 import type { Snap } from '../types'
 import { ACTIONS, parseButtons } from './actions'
 import type { Action } from './actions'
-import { HELP, INITIAL, LAMPS_SHARE, buildLampsSvg, buildLine, buildReport, buildSvg, lampWords, lamps, freshOf, pushReading, pushSample, settings, tokensOf } from './dash'
+import { BURN_WINDOW_MS, HELP, INITIAL, LAMPS_SHARE, buildLampsSvg, buildLine, buildReport, buildSvg, lampWords, lamps, freshOf, pushReading, pushSample, settings, tokensOf } from './dash'
 
 /** Whether the engine's own band is still in the tree handed up: then no mod below replaced it with a drawing of its own. */
 const holdsEngine = (el: unknown): boolean => {
@@ -39,7 +39,13 @@ export const register: Register = (on, options) => {
 
   on('session.start', async ($, e, next) => {
     // A reload fires this too: loaded with the context already in use, the start of this conversation is unknown.
-    await update($, snapAtom, (s: Snap) => ({ ...s, toolsRunning: 0, agents: [], startPct: null }))
+    // The state outlives the process: readings older than the range window are last week's, not this session's.
+    const now = await $.clock.now()
+    await update($, snapAtom, (s: Snap) => {
+      const lastRead = Math.max(0, ...Object.values(s.burns ?? {}).flat().map(r => r.t))
+      const stale = now - lastRead > BURN_WINDOW_MS
+      return { ...s, toolsRunning: 0, agents: [], startPct: null, ...(stale && { limits: [], burns: {}, ctxPct: null, ctxTokens: null }) }
+    })
     await $.command.register({ name: 'cruscotto', description: 'Raw cruscotto readings, to compare with the Usage panel' })
     if (buttonsFile) extra = parseButtons(await $.fs.read(buttonsFile).catch(() => ''))
     // "resets in", the range and the spark move with the clock, not with a state write. 2 s is cheap: an unchanged

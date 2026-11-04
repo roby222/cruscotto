@@ -54,7 +54,7 @@ export const HELP: [string, string][] = [
   ['Tools, Agents', 'tool calls and subagents running now, with their count'],
 ]
 
-export const settings = { skin: 'night', warnAt: 20, badAt: 5, lamps: true, coldCacheBelow: 50, heavyStartAt: 15 }
+export const settings = { skin: 'night', layout: 'full', warnAt: 20, badAt: 5, lamps: true, coldCacheBelow: 50, heavyStartAt: 15 }
 const skin = (): Skin => SKINS[settings.skin] ?? (SKINS.night as Skin)
 const FONT = "'Segoe UI','Helvetica Neue',Arial,sans-serif"
 
@@ -95,7 +95,8 @@ export const compactTokens = (n: number): string =>
 export const untilReset = (iso: string | undefined, now: number): string => {
   if (!iso) return '--'
   const ms = Date.parse(iso) - now
-  if (!(ms > 0)) return 'now'
+  if (Number.isNaN(ms)) return '--'
+  if (ms <= 0) return 'now'
   const m = Math.round(ms / 60000)
   const parts = m >= 1440
     ? [`${Math.floor(m / 1440)} d`, Math.floor((m % 1440) / 60) ? `${Math.floor((m % 1440) / 60)} h` : '']
@@ -402,8 +403,10 @@ export const buildSvg = (snap: Snap, now: number, working = false): string => {
   // The tiles, then a meter row: the rate VU meter and the spectrum of the last turns on the left, the
   // counters on the right. The lamps live in their own Svg (buildLampsSvg), drawn by the host on the buttons' row.
   const FOOT = 8 + rows * ROW
+  // The compact layout stops at the tiles: no meters, no counters.
+  const compact = settings.layout === 'compact'
   // The image ends where the last tile does (R), so tiles, odometer and the host's button row share one right edge.
-  const H = FOOT + 30
+  const H = compact ? FOOT + 2 : FOOT + 30
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${R} ${H}" width="${R}" height="${H}">`
 
   // Tiles: label on the row's top baseline, the live value 22 below, the caption 36 below, the bar at 44.
@@ -414,6 +417,8 @@ export const buildSvg = (snap: Snap, now: number, working = false): string => {
     if (c.frac != null || c.marker != null) s += bar(x, y + 44, w, c.frac, c.tone, c.marker)
   }
   cells.forEach((c, i) => cell(c, L + (i % cols) * COL, 8 + ROW * Math.floor(i / cols), COL - GAP))
+
+  if (compact) return s + '</svg>'
 
   // Meters share the tiles' grammar: small caps label on the row's baseline, the instrument under it.
   s += text(L, FOOT + 6, 'TOKENS / MIN', 7, skin().muted, 'start', 600)
