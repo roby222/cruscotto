@@ -3,6 +3,12 @@
 Each entry is a version users receive with `claude plugin update cruscotto`,
 newest first.
 
+## 0.1.16 (2026-11-10)
+
+- Range: a window projected to run out more than a day ahead no longer
+  sets the verdict or lights the lamp; the 5-hour window answers instead.
+  The weekly tile still shows what is left.
+
 ## 0.1.15 (2026-11-04)
 
 - Layout setting: compact shows the four tiles alone, without meters and

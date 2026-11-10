@@ -120,6 +120,29 @@ describe('dash helpers', () => {
     expect(range({ ...INITIAL, limits, burns: { five_hour: burns.five_hour } }, now)).toEqual({ status: 'measuring' })
   })
 
+  test('range: una settimanale che finisce tra giorni non è un verdetto, decide la 5 h', () => {
+    const h = 3_600_000
+    const now = 10 * h
+    const limits = [
+      { kind: 'five_hour', pct: 10, resetsAt: new Date(now + 4 * h).toISOString() },
+      { kind: 'seven_day', pct: 22, resetsAt: new Date(now + 5 * 24 * h).toISOString() },
+    ]
+    // the weekly one burns a point an hour with 78 left: empty in 78 h, before its reset but beyond the horizon
+    const burns = {
+      five_hour: [{ t: now - h, pct: 5 }, { t: now, pct: 10 }],
+      seven_day: [{ t: now - h, pct: 21 }, { t: now, pct: 22 }],
+    }
+    expect(range({ ...INITIAL, limits, burns }, now)).toEqual({ status: 'lasts', spare: 70, kind: 'five_hour' })
+    expect(lamp({ ...INITIAL, limits, burns }, now).reasons).toEqual([])
+    // within the horizon it is the verdict again: 3 points an hour, 22 left, empty in about 7 h
+    const soon = { ...burns, seven_day: [{ t: now - h, pct: 75 }, { t: now, pct: 78 }] }
+    const r = range({ ...INITIAL, limits: [limits[0]!, { ...limits[1]!, pct: 78 }], burns: soon }, now)
+    expect(r.status).toBe('runsOut')
+    if (r.status === 'runsOut') expect(r.kind).toBe('seven_day')
+    // alone and far off, it is still the only answer there is
+    expect(range({ ...INITIAL, limits: [limits[1]!], burns: { seven_day: burns.seven_day } }, now).status).toBe('runsOut')
+  })
+
   test('la spia si accende per gradi', () => {
     expect(lamp({ ...INITIAL, ctxPct: 30, limits: [{ kind: 'five_hour', pct: 79 }] }, 0)).toEqual({ tone: 'ok', reasons: [] })
     expect(lamp({ ...INITIAL, limits: [{ kind: 'five_hour', pct: 80 }] }, 0)).toEqual({ tone: 'warn', reasons: ['session 5 h limit running low'] })

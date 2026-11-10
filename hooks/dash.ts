@@ -43,7 +43,7 @@ export const SKINS: Record<string, Skin> = {
 export const HELP: [string, string][] = [
   ['Context', 'how full the context window is; the tick is where auto-compaction starts'],
   ['Session 5 h', 'share of the 5-hour quota left, and when it resets'],
-  ['Range', 'at the pace of the last 90 minutes, does each quota last to its reset? the first to run out: time to empty and the wait after, else the spare share'],
+  ['Range', 'at the pace of the last 90 minutes, does each quota last to its reset? the first to run out within a day: time to empty and the wait after, else the spare share'],
   ['Weekly', 'share of the 7-day quota left, and when it resets'],
   ['Tokens / min', 'fresh tokens per minute over the last 5 minutes, cache reads excluded; full scale 60 k'],
   ['Last turns', 'one column per turn, the last eight; the outlined one is in progress'],
@@ -160,14 +160,18 @@ const rangeOf = (limit: Limit, burn: Reading[], now: number): Range => {
   return { status: 'runsOut', msToEmpty, msToReset, kind }
 }
 
-/** The range across every quota window: the first to run out, else the one with the least spare. A weekly
- * window at 1% runs out long before a 5-hour one at 90% left, and that is the verdict that matters. */
+// A run-out further off than a day is no verdict: 90 minutes of pace, projected over days, assumes
+// round-the-clock use, and a warning days ahead asks for nothing. The window's own tile shows what is left.
+export const RANGE_HORIZON_MS = 24 * 60 * 60 * 1000
+
+/** The range across every quota window: the first to run out within a day, else the one with the least spare.
+ * A weekly window at 1% runs out long before a 5-hour one at 90% left, and that is the verdict that matters. */
 export const range = (snap: Snap, now: number): Range => {
   const all = snap.limits.map(l => rangeOf(l, snap.burns?.[l.kind] ?? [], now))
   const out = all.filter(r => r.status === 'runsOut').sort((a, b) => a.msToEmpty - b.msToEmpty)
-  if (out[0]) return out[0]
+  if (out[0] && out[0].msToEmpty <= RANGE_HORIZON_MS) return out[0]
   if (all.length === 0 || all.some(r => r.status === 'measuring')) return { status: 'measuring' }
-  return all.filter(r => r.status === 'lasts').sort((a, b) => a.spare - b.spare)[0] ?? { status: 'measuring' }
+  return all.filter(r => r.status === 'lasts').sort((a, b) => a.spare - b.spare)[0] ?? out[0] ?? { status: 'measuring' }
 }
 
 /** The window a verdict names, for a caption: nothing for the 5-hour one, the usual case, else its name. */

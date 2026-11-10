@@ -21,7 +21,7 @@ buttons.
 |---|---|
 | Context | How full the context window is; the tick is the auto-compaction threshold |
 | Session 5 h | Share of the 5-hour window left, and when it resets |
-| Range | At the pace of the last 90 minutes, after at least 15 of them, does each quota window last to its reset? The verdict is the first to run out, the weekly one included: "10 min, weekly empty, then 5 d wait" is the time to empty and the lockout that follows, amber, or red when empty within 30 minutes; "16% spare" when every window lasts |
+| Range | At the pace of the last 90 minutes, after at least 15 of them, does each quota window last to its reset? The verdict is the first to run out within a day, the weekly one included (a run-out days away is left to its own tile): "10 min, weekly empty, then 5 d wait" is the time to empty and the lockout that follows, amber, or red when empty within 30 minutes; "16% spare" when every window lasts |
 | Weekly | Share of the 7-day window left, and when it resets |
 
 Quota bars turn amber at 20% left and red at 5%, both settings; Context
