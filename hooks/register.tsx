@@ -318,9 +318,11 @@ export const register: Register = (on, options) => {
     }
 
     const { Svg } = $.ui.resolve(e)
+    // CSS pixels per unit: the Size setting, 100 for one; the lamps at the same scale as the strip.
+    const px = Math.min(150, Math.max(50, Number(settings.size) || 100)) / 100
     // The lamps at one pixel per unit, like the strip, so glyphs and words keep its scale.
     const lampCell = settings.lamps
-      ? [<Box key="lamps"><Svg source={buildLampsSvg(snap, now)} alt={lampWords(lamps(snap, now)).join(', ') || 'no lamp lit'} width={LAMPS_W} /></Box>]
+      ? [<Box key="lamps"><Svg source={buildLampsSvg(snap, now)} alt={lampWords(lamps(snap, now)).join(', ') || 'no lamp lit'} width={Math.round(LAMPS_W * px)} /></Box>]
       : []
 
     return (
@@ -328,7 +330,7 @@ export const register: Register = (on, options) => {
         {theirs}
         {/* The lamps and the buttons sit beside the strip, on its bottom line, and wrap under it when the panel is too narrow. */}
         <Box key="own" flexDirection="row" flexWrap="wrap" alignItems="flex-end" alignSelf="flex-start" gap={1}>
-          <Svg source={buildSvg(snap, now, Boolean(e.props.isWorking))} alt={buildLine(snap, now)} width={STRIP_PX} />
+          <Svg source={buildSvg(snap, now, Boolean(e.props.isWorking))} alt={buildLine(snap, now)} width={Math.round(STRIP_PX * px)} />
           {lampCell}
           {buttonGroup}
         </Box>

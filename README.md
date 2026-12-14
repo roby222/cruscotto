@@ -87,6 +87,7 @@ locks shows its value and no control.
 |---|---|---|
 | Skin | night | night, amber, paper (light themes) or mono |
 | Layout | full | full, or compact: the four tiles alone, no meters or counters |
+| Size | 100 | The strip's scale on VS Code and desktop, in percent: 75 draws it three quarters as big |
 | Amber threshold | 20 | Share left at which a bar turns amber |
 | Red threshold | 5 | The same for red |
 | Lamps | on | Show the lamps beside the strip |

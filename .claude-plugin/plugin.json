@@ -1,6 +1,6 @@
 {
   "name": "cruscotto",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "description": "Instrument strip above the prompt: context, 5-hour and weekly limits, range to the reset, a tokens-per-minute meter, the last turns, the session's tokens and cost, four lamps and prompt buttons.",
   "author": {
     "name": "Roberto Pisu",
@@ -32,6 +32,14 @@
         "full",
         "compact"
       ]
+    },
+    "size": {
+      "type": "number",
+      "title": "Size (%)",
+      "description": "The strip's scale on VS Code and desktop: 100 draws one pixel per unit, 75 three quarters of it.",
+      "default": 100,
+      "min": 50,
+      "max": 150
     },
     "warnAt": {
       "type": "number",

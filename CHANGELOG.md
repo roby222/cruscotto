@@ -3,6 +3,10 @@
 Each entry is a version users receive with `claude plugin update cruscotto`,
 newest first.
 
+## 0.1.19 (2026-12-14)
+
+- Size setting: the strip's scale on VS Code and desktop, in percent.
+
 ## 0.1.18 (2026-12-14)
 
 - VS Code: the lamps and the buttons sit beside the strip, on its bottom

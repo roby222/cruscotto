@@ -54,7 +54,7 @@ export const HELP: [string, string][] = [
   ['Tools, Agents', 'tool calls and subagents running now, with their count'],
 ]
 
-export const settings = { skin: 'night', layout: 'full', warnAt: 20, badAt: 5, lamps: true, coldCacheBelow: 50, heavyStartAt: 15 }
+export const settings = { skin: 'night', layout: 'full', size: 100, warnAt: 20, badAt: 5, lamps: true, coldCacheBelow: 50, heavyStartAt: 15 }
 const skin = (): Skin => SKINS[settings.skin] ?? (SKINS.night as Skin)
 const FONT = "'Segoe UI','Helvetica Neue',Arial,sans-serif"
 
