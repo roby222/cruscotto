@@ -3,6 +3,12 @@
 Each entry is a version users receive with `claude plugin update cruscotto`,
 newest first.
 
+## 0.1.17 (2026-12-14)
+
+- VS Code: the strip keeps its size. The editor's new look draws a
+  picture's unit as a twelfth of the font size, which made the text grow;
+  the strip now pins one pixel per unit.
+
 ## 0.1.16 (2026-11-10)
 
 - Range: a window projected to run out more than a day ahead no longer

@@ -4,7 +4,7 @@ import type { ConfigRow, ConfigValue, EngineInterface, Register } from 'claude-c
 import type { Snap } from '../types'
 import { ACTIONS, parseButtons } from './actions'
 import type { Action } from './actions'
-import { BURN_WINDOW_MS, HELP, INITIAL, LAMPS_SHARE, buildLampsSvg, buildLine, buildReport, buildSvg, lampWords, lamps, freshOf, pushReading, pushSample, settings, tokensOf } from './dash'
+import { BURN_WINDOW_MS, HELP, INITIAL, LAMPS_SHARE, STRIP_PX, buildLampsSvg, buildLine, buildReport, buildSvg, lampWords, lamps, freshOf, pushReading, pushSample, settings, tokensOf } from './dash'
 
 /** Whether the engine's own band is still in the tree handed up: then no mod below replaced it with a drawing of its own. */
 const holdsEngine = (el: unknown): boolean => {
@@ -321,7 +321,7 @@ export const register: Register = (on, options) => {
         {theirs}
         {/* Our own box, as wide as the strip: the lamp cell's share is of this width, not of a wider drawing above. */}
         <Box key="own" flexDirection="column" alignSelf="flex-start">
-          <Svg source={buildSvg(snap, now, Boolean(e.props.isWorking))} alt={buildLine(snap, now)} />
+          <Svg source={buildSvg(snap, now, Boolean(e.props.isWorking))} alt={buildLine(snap, now)} width={STRIP_PX} />
           <Box flexDirection="row" alignItems="center">
             {lampCell}
             {buttonGroup}

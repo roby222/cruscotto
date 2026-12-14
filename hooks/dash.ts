@@ -447,6 +447,9 @@ export const STRIP_W = 560
 export const LAMPS_W = 5 * LAMP_PITCH
 // The image is STRIP_W minus one gap wide; the engine takes whole percentages only, so the scale is within 1%.
 export const LAMPS_SHARE = `${Math.round((LAMPS_W / (STRIP_W - 20)) * 100)}%`
+/** The strip's width in CSS pixels, one per viewBox unit: pinned, since the editor's new look would otherwise
+ * draw a unit as a twelfth of the font size, and the text grows with it. */
+export const STRIP_PX = STRIP_W - 20
 
 /** The lamp row alone, for the host's button row: no width or height attributes, so it fills its Box. */
 export const buildLampsSvg = (snap: Snap, now: number): string =>

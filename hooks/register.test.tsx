@@ -202,7 +202,10 @@ test('disegna quando sotto c\'è solo una cornice o un mod che passa', { plugins
   world(on)
 
   const ui = await $.ui.mount({ plugin: 'cruscotto', surface: 'vscode', component: 'AbovePrompt', props: PROPS })
-  expect(await ui.find({ type: 'Svg' })).toBeDefined()
+  const svg = await ui.find({ type: 'Svg' })
+  expect(svg).toBeDefined()
+  // one CSS pixel per viewBox unit, whatever the editor's font size
+  expect((svg as unknown as { props: { width: number } }).props.width).toBe(540)
 })
 
 test('mostra il disegno di un altro mod sopra la propria striscia', { plugins: [other] }, async ($, on) => {
