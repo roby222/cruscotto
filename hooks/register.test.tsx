@@ -10,7 +10,7 @@ const BELOW = settings.heavyStartAt - 6
 
 const PROPS = { hasSurvey: false, isWorking: false, maxRows: 20, bodyColumns: 120 } as never
 
-const world = (on: On, turns = 0) => {
+const world = (on: On, turns = 0, context: object = { window: 200000, tokens: 50000, percent: 25 }) => {
   const clock = mock.clock(on, { now: 1_000_000 })
   on('store.get', () => ({ value: undefined }))
   on('session.measure', (_$, e) => ({ changed: e.changed }))
@@ -20,9 +20,7 @@ const world = (on: On, turns = 0) => {
   on('session.turns', () => ({ value: turns }))
   on('turn.start', (_$, e) => ({ turnId: e.turnId }))
   on('turn.complete', (_$, e) => ({ text: e.answer }))
-  on('session.usage', () => ({
-    value: { startedAt: 0, context: { window: 200000, tokens: 50000, percent: 25 }, rateLimits: [] },
-  }))
+  on('session.usage', () => ({ value: { startedAt: 0, context, rateLimits: [] } }) as never)
   return clock
 }
 
@@ -60,6 +58,25 @@ test('misure e turno finiscono nel quadro', async ($, on) => {
   const svg = await ui.find({ type: 'Svg' })
   expect(svg).toBeDefined()
   expect(String((svg as unknown as { props: { source: string } }).props.source)).toContain('WEEKLY FABLE')
+})
+
+test('il contesto si misura sulla finestra di compattazione, non su quella del modello', async ($, on) => {
+  // the model's window is a million; settings cap compaction at 200 k, and 100 k in use is half of that
+  world(on, 0, { window: 1_000_000, tokens: 100_000, percent: 10, breakdown: { rawMaxTokens: 200_000, autoCompactThreshold: 180_000 } })
+  const measure = () => $.session.measure({ context: { window: 1_000_000, tokens: 100_000, percent: 10 }, rateLimits: [], changed: ['context'] } as never)
+  const line = async () => {
+    const ui = await $.ui.mount({ plugin: 'cruscotto', surface: 'terminal', component: 'AbovePrompt', props: PROPS })
+    const t = await ui.find({ type: 'Text', text: /tok\/min/ })
+    await ui.unmount()
+    return String((t as unknown as { text: string }).text)
+  }
+  await measure()
+  expect(await line()).toContain('ctx 10%')
+  await $.turn.complete({ answer: 'ok', durationMs: 1000, isAborted: false, turnId: 't1', reason: 'answer' } as never)
+  expect(await line()).toContain('ctx 50%')
+  // the next readings keep that scale
+  await measure()
+  expect(await line()).toContain('ctx 50%')
 })
 
 test('letture più vecchie della finestra del range non sopravvivono a un nuovo avvio', async ($, on) => {
@@ -247,7 +264,7 @@ test('il disegno altrui va e viene, la striscia resta', { plugins: [toggling] },
   expect(await ui.find({ type: 'Svg' })).toBeDefined()
 })
 
-test('con un disegno altrui più largo, le lampade restano nel box largo quanto la striscia', { plugins: [wide] }, async ($, on) => {
+test('con un disegno altrui più largo, le lampade restano accanto alla striscia', { plugins: [wide] }, async ($, on) => {
   world(on)
   const ui = await $.ui.mount({ plugin: 'cruscotto', surface: 'vscode', component: 'AbovePrompt', props: PROPS })
   expect(await ui.find({ type: 'Text', text: /wide below/ })).toBeDefined()
@@ -255,7 +272,7 @@ test('con un disegno altrui più largo, le lampade restano nel box largo quanto 
   expect(own?.props.alignSelf).toBe('flex-start')
   const inside = JSON.stringify((own as unknown as { children: unknown }).children)
   expect(inside).toContain('tok/min') // the strip's alt text
-  expect(inside).toContain('"lamps"') // the lamp cell, whose width is a share of this box
+  expect(inside).toContain('"lamps"') // the lamp cell, beside the strip
   expect(inside).not.toContain('wide below')
 })
 

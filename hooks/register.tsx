@@ -4,7 +4,7 @@ import type { ConfigRow, ConfigValue, EngineInterface, Register } from 'claude-c
 import type { Snap } from '../types'
 import { ACTIONS, parseButtons } from './actions'
 import type { Action } from './actions'
-import { BURN_WINDOW_MS, HELP, INITIAL, LAMPS_SHARE, STRIP_PX, buildLampsSvg, buildLine, buildReport, buildSvg, lampWords, lamps, freshOf, pushReading, pushSample, settings, tokensOf } from './dash'
+import { BURN_WINDOW_MS, HELP, INITIAL, LAMPS_W, STRIP_PX, buildLampsSvg, buildLine, buildReport, buildSvg, lampWords, lamps, freshOf, pushReading, pushSample, settings, tokensOf } from './dash'
 
 /** Whether the engine's own band is still in the tree handed up: then no mod below replaced it with a drawing of its own. */
 const holdsEngine = (el: unknown): boolean => {
@@ -112,14 +112,18 @@ export const register: Register = (on, options) => {
     // spectrum's last column, replaced by the exact usage when the turn completes.
     await update($, snapAtom, (s: Snap) => {
       const grown = turning && e.context.tokens != null && s.ctxTokens != null ? e.context.tokens - s.ctxTokens : 0
+      // The share is of the window in force: the compaction window the last breakdown gave, which the settings'
+      // autoCompactWindow may make smaller than the model's; the model's window until a breakdown has come.
+      const window = s.ctxWindow ?? e.context.window
+      const pct = e.context.tokens != null && window > 0 ? (e.context.tokens / window) * 100 : e.context.percent ?? s.ctxPct
       return {
       ...s,
       samples: grown > 0 ? pushSample(s.samples, { t: now, tokens: grown, live: true }) : s.samples,
       live: grown > 0 ? (s.live ?? 0) + grown : s.live ?? 0,
-      ctxPct: e.context.percent ?? s.ctxPct,
-      startPct: s.startPct ?? (opening ? e.context.percent ?? null : null),
+      ctxPct: pct,
+      startPct: s.startPct ?? (opening ? pct : null),
       ctxTokens: e.context.tokens ?? s.ctxTokens,
-      ctxWindow: e.context.window,
+      ctxWindow: window,
       limits: e.rateLimits.map(r => ({ kind: r.kind, pct: r.percentUsed, resetsAt: r.resetsAt })),
       burns: Object.fromEntries(e.rateLimits.map(r => [r.kind, pushReading(s.burns?.[r.kind] ?? [], { t: now, pct: r.percentUsed })])),
       usd: e.cost?.usd ?? s.usd,
@@ -146,13 +150,15 @@ export const register: Register = (on, options) => {
       ? e.usage.input_tokens + e.usage.cache_read_input_tokens + e.usage.cache_creation_input_tokens
       : 0
     let compactPct: number | null = null
+    let window: number | null = null
 
     try {
       const { context } = await $.session.usage({ breakdown: 'summary' })
       const b = context.breakdown
 
-      if (b?.autoCompactThreshold != null && b.rawMaxTokens > 0) {
-        compactPct = (b.autoCompactThreshold / b.rawMaxTokens) * 100
+      if (b && b.rawMaxTokens > 0) {
+        window = b.rawMaxTokens
+        if (b.autoCompactThreshold != null) compactPct = (b.autoCompactThreshold / b.rawMaxTokens) * 100
       }
     } catch {
       compactPct = null
@@ -175,6 +181,8 @@ export const register: Register = (on, options) => {
         lastTools: tools,
         hasError: e.reason === 'error' || e.reason === 'refusal',
         compactPct: compactPct ?? s.compactPct,
+        ctxWindow: window ?? s.ctxWindow,
+        ctxPct: window != null && s.ctxTokens != null ? (s.ctxTokens / window) * 100 : s.ctxPct,
       }
     })
 
@@ -310,22 +318,19 @@ export const register: Register = (on, options) => {
     }
 
     const { Svg } = $.ui.resolve(e)
-    // The lamps share the buttons' row: their Svg fills a Box as wide as their share of the strip, so
-    // glyphs and words keep the strip's scale whatever the panel width.
+    // The lamps at one pixel per unit, like the strip, so glyphs and words keep its scale.
     const lampCell = settings.lamps
-      ? [<Box key="lamps" width={LAMPS_SHARE}><Svg source={buildLampsSvg(snap, now)} alt={lampWords(lamps(snap, now)).join(', ') || 'no lamp lit'} /></Box>]
+      ? [<Box key="lamps"><Svg source={buildLampsSvg(snap, now)} alt={lampWords(lamps(snap, now)).join(', ') || 'no lamp lit'} width={LAMPS_W} /></Box>]
       : []
 
     return (
       <Box flexDirection="column" gap={theirs ? 1 : 0}>
         {theirs}
-        {/* Our own box, as wide as the strip: the lamp cell's share is of this width, not of a wider drawing above. */}
-        <Box key="own" flexDirection="column" alignSelf="flex-start">
+        {/* The lamps and the buttons sit beside the strip, on its bottom line, and wrap under it when the panel is too narrow. */}
+        <Box key="own" flexDirection="row" flexWrap="wrap" alignItems="flex-end" alignSelf="flex-start" gap={1}>
           <Svg source={buildSvg(snap, now, Boolean(e.props.isWorking))} alt={buildLine(snap, now)} width={STRIP_PX} />
-          <Box flexDirection="row" alignItems="center">
-            {lampCell}
-            {buttonGroup}
-          </Box>
+          {lampCell}
+          {buttonGroup}
         </Box>
       </Box>
     )

@@ -3,6 +3,16 @@
 Each entry is a version users receive with `claude plugin update cruscotto`,
 newest first.
 
+## 0.1.18 (2026-12-14)
+
+- VS Code: the lamps and the buttons sit beside the strip, on its bottom
+  line, instead of on a row of their own under it; they wrap under it
+  only when the panel is too narrow. The compact strip ends just under
+  its bars.
+- Context is measured against the window in force: the auto-compact
+  window from settings when it is smaller than the model's, so the share,
+  the "x of y" caption and the compaction tick agree.
+
 ## 0.1.17 (2026-12-14)
 
 - VS Code: the strip keeps its size. The editor's new look draws a

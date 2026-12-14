@@ -6,7 +6,7 @@ Claude is working, what the session costs, and buttons for the prompts you
 send most often. In the terminal it is one line of text with the same
 buttons.
 
-![The strip: four tiles, Context, Session 5 h, Range and Weekly; under them the tokens-per-minute meter, the last-turns spectrum and the session's tokens and cost; the lamps and the buttons at the bottom](docs/skin-night.svg)
+![The strip: four tiles, Context, Session 5 h, Range and Weekly; under them the tokens-per-minute meter, the last-turns spectrum and the session's tokens and cost; the lamps and the buttons beside it, on its bottom line](docs/skin-night.svg)
 
 ## Install
 
@@ -19,7 +19,7 @@ buttons.
 
 | Tile | Reading |
 |---|---|
-| Context | How full the context window is; the tick is the auto-compaction threshold |
+| Context | How full the context window in force is: the model's, or the smaller auto-compact window set in settings (`autoCompactWindow`); the tick is the auto-compaction threshold |
 | Session 5 h | Share of the 5-hour window left, and when it resets |
 | Range | At the pace of the last 90 minutes, after at least 15 of them, does each quota window last to its reset? The verdict is the first to run out within a day, the weekly one included (a run-out days away is left to its own tile): "10 min, weekly empty, then 5 d wait" is the time to empty and the lockout that follows, amber, or red when empty within 30 minutes; "16% spare" when every window lasts |
 | Weekly | Share of the 7-day window left, and when it resets |
@@ -89,7 +89,7 @@ locks shows its value and no control.
 | Layout | full | full, or compact: the four tiles alone, no meters or counters |
 | Amber threshold | 20 | Share left at which a bar turns amber |
 | Red threshold | 5 | The same for red |
-| Lamps | on | Show the lamp row |
+| Lamps | on | Show the lamps beside the strip |
 | Cold cache lamp | 50 | Cache hit under which Cold lights |
 | Heavy start | 15 | Context share at the first reading from which Heavy lights |
 | Prompt buttons | on | Show the three built-in buttons |

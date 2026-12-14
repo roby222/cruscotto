@@ -1,6 +1,6 @@
 {
   "name": "cruscotto",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "description": "Instrument strip above the prompt: context, 5-hour and weekly limits, range to the reset, a tokens-per-minute meter, the last turns, the session's tokens and cost, four lamps and prompt buttons.",
   "author": {
     "name": "Roberto Pisu",
@@ -48,7 +48,7 @@
     "lamps": {
       "type": "boolean",
       "title": "Lamps",
-      "description": "Show the four lamps on the bottom row: failed turn, cold cache, tools running, agents running.",
+      "description": "Show the lamps beside the strip: failed turn, cold cache, heavy start, tools running, agents running.",
       "default": true
     },
     "coldCacheBelow": {

@@ -41,7 +41,7 @@ export const SKINS: Record<string, Skin> = {
 /** The userConfig values; `register` copies the plugin's options over these defaults. */
 /** One line per item of the strip, for the ? panel: what the word means, nothing more. */
 export const HELP: [string, string][] = [
-  ['Context', 'how full the context window is; the tick is where auto-compaction starts'],
+  ['Context', 'how full the context window in force is: the model\'s, or the smaller auto-compact window from settings; the tick is where auto-compaction starts'],
   ['Session 5 h', 'share of the 5-hour quota left, and when it resets'],
   ['Range', 'at the pace of the last 90 minutes, does each quota last to its reset? the first to run out within a day: time to empty and the wait after, else the spare share'],
   ['Weekly', 'share of the 7-day quota left, and when it resets'],
@@ -405,12 +405,13 @@ export const buildSvg = (snap: Snap, now: number, working = false): string => {
   const ROW = 60
   const rows = Math.ceil(cells.length / cols)
   // The tiles, then a meter row: the rate VU meter and the spectrum of the last turns on the left, the
-  // counters on the right. The lamps live in their own Svg (buildLampsSvg), drawn by the host on the buttons' row.
+  // counters on the right. The lamps live in their own Svg (buildLampsSvg), drawn by the host beside the strip.
   const FOOT = 8 + rows * ROW
   // The compact layout stops at the tiles: no meters, no counters.
   const compact = settings.layout === 'compact'
   // The image ends where the last tile does (R), so tiles, odometer and the host's button row share one right edge.
-  const H = compact ? FOOT + 2 : FOOT + 30
+  // Compact ends just under the last bar (row top + 44, 4 high); the host's buttons sit beside, not below.
+  const H = compact ? FOOT - 8 : FOOT + 30
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${R} ${H}" width="${R}" height="${H}">`
 
   // Tiles: label on the row's top baseline, the live value 22 below, the caption 36 below, the bar at 44.
@@ -445,8 +446,6 @@ export const buildSvg = (snap: Snap, now: number, working = false): string => {
 /** Width of the strip in viewBox units, and the lamps Svg's share of it: a Box of that width scales the lamps like the strip. */
 export const STRIP_W = 560
 export const LAMPS_W = 5 * LAMP_PITCH
-// The image is STRIP_W minus one gap wide; the engine takes whole percentages only, so the scale is within 1%.
-export const LAMPS_SHARE = `${Math.round((LAMPS_W / (STRIP_W - 20)) * 100)}%`
 /** The strip's width in CSS pixels, one per viewBox unit: pinned, since the editor's new look would otherwise
  * draw a unit as a twelfth of the font size, and the text grows with it. */
 export const STRIP_PX = STRIP_W - 20
